@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Control Center Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 40px; background-color: #f5f7fb; color: #333; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { color: #2c3e50; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        .alert { padding: 12px; background-color: #d4edda; color: #155724; border-radius: 6px; margin-bottom: 20px; border: 1px solid #c3e6cb; }
+        
+        /* Form Layout styling */
+        .creation-form { background: #ffffff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 30px; }
+        .form-group { display: flex; gap: 10px; }
+        input[type="text"] { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 16px; }
+        button { background-color: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        button:hover { background-color: #2563eb; }
+
+        /* CRUD Table presentation styling */
+        table { width: 100%; border-collapse: collapse; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: #0f172a; color: #ffffff; font-weight: 600; }
+        tr:hover { background-color: #f8fafc; }
+        
+        /* Status Badges & Dynamic Control Flags */
+        .badge { padding: 4px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
+        .badge-on { background-color: #dcfce7; color: #166534; }
+        .badge-off { background-color: #fee2e2; color: #991b1b; }
+        
+        /* Custom Button Links */
+        .btn-action { display: inline-block; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 14px; font-weight: 500; margin-right: 5px; }
+        .btn-toggle { background-color: #10b981; color: white; }
+        .btn-toggle:hover { background-color: #059669; }
+        .btn-delete { background-color: #ef4444; color: white; }
+        .btn-delete:hover { background-color: #dc2626; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌐 Micro-System IoT Dashboard</h1>
+    
+    <?php if (!empty($message)): ?>
+        <div class="alert"><?= htmlspecialchars($message) ?></div>
+    <?php endif; ?>
+
+    <div class="creation-form">
+        <h3>Deploy New Network Device node</h3>
+        <form action="index.php" method="POST">
+            <input type="hidden" name="action" value="create">
+            <div class="form-group">
+                <input type="text" name="device_name" placeholder="E.g., Living Room Thermostat, Garage Door Relay" required>
+                <button type="submit">Register Hardware</button>
+            </div>
+        </form>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Node ID</th>
+                <th>Hardware Identity String</th>
+                <th>Sensor Reading Log</th>
+                <th>Current Status Flag</th>
+                <th>System Operations (CRUD)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php if (count($devices) > 0): ?>
+                <?php foreach ($devices as $device): ?>
+                    <tr>
+                        <td><strong>#00<?= $device['id'] ?></strong></td>
+                        <td><?= htmlspecialchars($device['device_name']) ?></td>
+                        <td>
+                            <span style="font-family: monospace; font-size: 15px; color:#475569;">
+                                <?= number_format($device['sensor_value'], 2) ?> telemetry units
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge <?= $device['status'] === 'ON' ? 'badge-on' : 'badge-off' ?>">
+                                <?= $device['status'] ?>
+                            </span>
+                        </td>
+                        <td>
+                            <a href="index.php?action=toggle&id=<?= $device['id'] ?>&status=<?= $device['status'] ?>" class="btn-action btn-toggle">
+                                Trigger <?= $device['status'] === 'ON' ? 'OFF' : 'ON' ?>
+                            </a>
+                            
+                            <a href="index.php?action=delete&id=<?= $device['id'] ?>" class="btn-action btn-delete" onclick="return confirm('Disconnect and remove this system node permanently?')">Remove</a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <tr>
+                    <td colspan="5" style="text-align: center; color: #64748b; padding: 30px;">No registered active network device infrastructure located.</td>
+                </tr>
+            <?php endif; ?>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
